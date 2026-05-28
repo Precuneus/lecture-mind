@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Co jest... umysł?</title>
+<title>What Is the Mind?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -197,19 +197,19 @@ body::before {
 
 <!-- WELCOME -->
 <div id="welcome" class="screen active">
-  <div><div class="welcome-title">Co to znaczy<br>mieć <em>umysł</em>&nbsp;?</div></div>
-  <div class="welcome-subtitle">Witaj w eksperymencie.<br>Za chwilę dowiesz się czegoś o swoim umyśle w swoim mózgu.</div>
+  <div><div class="welcome-title">What does it mean<br>to have a <em>mind</em>&nbsp;?</div></div>
+  <div class="welcome-subtitle">Welcome to the experiment.<br>In a moment you will learn something about your mind, inside your brain.</div>
   <div class="welcome-input-group">
-    <input type="text" id="nickname-input" placeholder="Twój pseudonim" maxlength="20" autocomplete="off">
-    <button class="btn-primary" id="enter-btn" disabled>Wchodzę</button>
+    <input type="text" id="nickname-input" placeholder="Your nickname" maxlength="20" autocomplete="off">
+    <button class="btn-primary" id="enter-btn" disabled>Enter</button>
   </div>
 </div>
 
 <!-- HUB -->
 <div id="hub" class="screen">
   <div class="hub-header">
-    <div class="hub-greeting">Witaj, <span id="user-nickname"></span></div>
-    <div class="hub-title">Odkrywaj kolejne okna umysłu</div>
+    <div class="hub-greeting">Welcome, <span id="user-nickname"></span></div>
+    <div class="hub-title">Open the next windows of the mind</div>
     <div class="progress-bar">
       <div class="progress-dot active" data-section="imagery"></div>
       <div class="progress-dot" data-section="split"></div>
@@ -217,54 +217,54 @@ body::before {
     </div>
   </div>
 
-  <!-- WYOBRAŹNIA -->
+  <!-- IMAGERY -->
   <div class="section-card unlocked" id="section-imagery">
     <div class="section-header">
       <div class="section-icon">👁</div>
       <div class="section-info">
-        <div class="section-name">Wyobraźnia</div>
-        <div class="section-desc">Jak działa Twoje wewnętrzne kino?</div>
+        <div class="section-name">Imagination</div>
+        <div class="section-desc">How does your inner cinema work?</div>
       </div>
-      <div class="section-status">OTWARTE</div>
+      <div class="section-status">OPEN</div>
     </div>
     <div class="section-content">
       <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:1.25rem;line-height:1.6;">
-        Oceń wyrazistość każdego wyobrażenia w skali 0-5.<br>
-        <span style="color:var(--text-muted)">0 = brak obrazu &middot; 5 = tak wyraźne jak rzeczywistość</span>
+        Rate the vividness of each image from 0 to 5.<br>
+        <span style="color:var(--text-muted)">0 = no image &middot; 5 = as vivid as reality</span>
       </p>
 
       <div class="modality-group visual">
-        <div class="modality-label">👁 Wyobraźnia wzrokowa</div>
+        <div class="modality-label">👁 Visual imagery</div>
         <div class="imagery-question" data-q="v1">
-          <div class="imagery-prompt">Zamknij oczy. Wyobraź sobie twarz kogoś bliskiego. Jak wyraźnie widzisz twarz? Czy dostrzegasz detale? Czy twarz zmienia wyraz? Ile szczegółów widzisz?</div>
+          <div class="imagery-prompt">Close your eyes. Picture the face of someone close to you. How clearly do you see it? Do you notice details? Does the expression change? How much detail is there?</div>
           <div class="imagery-scale">
             <button onclick="sel('v1',0)">0</button><button onclick="sel('v1',1)">1</button>
             <button onclick="sel('v1',2)">2</button><button onclick="sel('v1',3)">3</button>
             <button onclick="sel('v1',4)">4</button><button onclick="sel('v1',5)">5</button>
           </div>
-          <div class="imagery-labels"><span>Brak obrazu</span><span>Jak zdjęcie</span></div>
+          <div class="imagery-labels"><span>No image</span><span>Like a photo</span></div>
         </div>
         <div class="imagery-question" data-q="v2">
-          <div class="imagery-prompt">Wyobraź sobie Rynek Kościuszki. Ile szczegółów widzisz? Fontannę? Cały plac? Czy możez się obrócić i przejść po rynku?</div>
+          <div class="imagery-prompt">Picture a red apple on a table. How much detail do you see? Its colour, its shine, its shape? Can you turn it around and see the far side?</div>
           <div class="imagery-scale">
             <button onclick="sel('v2',0)">0</button><button onclick="sel('v2',1)">1</button>
             <button onclick="sel('v2',2)">2</button><button onclick="sel('v2',3)">3</button>
             <button onclick="sel('v2',4)">4</button><button onclick="sel('v2',5)">5</button>
           </div>
-          <div class="imagery-labels"><span>Nic nie widzę</span><span>Jestem tam i mogę chodzić wszędzie!</span></div>
+          <div class="imagery-labels"><span>I see nothing</span><span>I see every detail!</span></div>
         </div>
         <div class="imagery-question" data-q="v3">
-          <div class="imagery-prompt">Czy zdarza Ci się śnić sny tak wyraźne, że po kilku dniach musisz się zastanowić czy to był sen czy to wydarzyło się naprawdę?</div>
+          <div class="imagery-prompt">Do you ever dream so vividly that, days later, you have to wonder whether it was a dream or it really happened?</div>
           <div class="imagery-scale">
             <button onclick="sel('v3',0)">0</button><button onclick="sel('v3',1)">1</button>
             <button onclick="sel('v3',2)">2</button><button onclick="sel('v3',3)">3</button>
             <button onclick="sel('v3',4)">4</button><button onclick="sel('v3',5)">5</button>
           </div>
-          <div class="imagery-labels"><span>Moje sny są bez obrazu</span><span>Śnię fotorealistyczne sny</span></div>
+          <div class="imagery-labels"><span>My dreams have no images</span><span>I dream in photorealism</span></div>
         </div>
       </div>
 
-      <button class="btn-submit" id="imagery-submit" disabled onclick="submitImagery()">Sprawdź swój wynik</button>
+      <button class="btn-submit" id="imagery-submit" disabled onclick="submitImagery()">See your result</button>
 
       <div class="imagery-result" id="imagery-result">
         <div style="font-family:'JetBrains Mono',monospace;font-size:2.5rem;font-weight:600;color:var(--amber);" id="score-value">0</div>
@@ -275,7 +275,7 @@ body::before {
           <div id="score-marker" style="position:absolute;top:-6px;width:18px;height:18px;background:var(--text-primary);border-radius:50%;transform:translateX(-50%);box-shadow:0 0 10px rgba(255,255,255,0.3);transition:left 0.8s ease-out;left:50%;"></div>
         </div>
         <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text-muted);margin-top:0.5rem;">
-          <span>Afantazja</span><span>Hiperfantazja</span>
+          <span>Aphantasia</span><span>Hyperphantasia</span>
         </div>
       </div>
     </div>
@@ -286,22 +286,22 @@ body::before {
     <div class="section-header">
       <div class="section-icon">🧠</div>
       <div class="section-info">
-        <div class="section-name">Rozdzielony mózg</div>
-        <div class="section-desc">Co jeśli dwa umysły żyją w jednej głowie?</div>
+        <div class="section-name">The split brain</div>
+        <div class="section-desc">What if two minds live in one head?</div>
       </div>
-      <div class="section-status">ZABLOKOWANE</div>
+      <div class="section-status">LOCKED</div>
     </div>
     <div class="section-content">
       <div class="split-scenario">
         <div class="split-setup">
-          U pacjenta z ciężką epilepsją przecięto ciało modzelowate, główne połączenie między lewą i prawą półkulą. Teraz informacja z lewego pola widzenia trafia tylko do prawej półkuli, a z prawego pola widzenia tylko do lewej.
+          In a patient with severe epilepsy, the corpus callosum was cut, the main link between the left and right hemispheres. Now information from the left visual field reaches only the right hemisphere, and from the right visual field only the left.
         </div>
         <div class="split-diagram">
           <div class="visual-field">
-            <div class="field-label">Lewe pole widzenia</div>
+            <div class="field-label">Left visual field</div>
             <div class="field-object">🔨</div>
-            <div class="field-name">młotek</div>
-            <div class="field-processing">→ prawa półkula</div>
+            <div class="field-name">hammer</div>
+            <div class="field-processing">→ right hemisphere</div>
           </div>
           <div class="corpus-callosum">
             <div class="cc-line"></div>
@@ -309,47 +309,47 @@ body::before {
             <div class="cc-line"></div>
           </div>
           <div class="visual-field">
-            <div class="field-label">Prawe pole widzenia</div>
+            <div class="field-label">Right visual field</div>
             <div class="field-object">✏️</div>
-            <div class="field-name">ołówek</div>
-            <div class="field-processing">→ lewa półkula</div>
+            <div class="field-name">pencil</div>
+            <div class="field-processing">→ left hemisphere</div>
           </div>
         </div>
       </div>
 
       <div id="split-q1">
-        <div class="split-question">Pytasz pacjenta: "Co widzisz?" Co POWIE?</div>
+        <div class="split-question">You ask the patient: "What do you see?" What will they SAY?</div>
         <div class="split-options">
-          <button class="split-option" onclick="splitSel(1,this,'pencil')">Ołówek</button>
-          <button class="split-option" onclick="splitSel(1,this,'hammer')">Młotek</button>
-          <button class="split-option" onclick="splitSel(1,this,'both')">Oba</button>
-          <button class="split-option" onclick="splitSel(1,this,'dk')">Nie wiem</button>
+          <button class="split-option" onclick="splitSel(1,this,'pencil')">Pencil</button>
+          <button class="split-option" onclick="splitSel(1,this,'hammer')">Hammer</button>
+          <button class="split-option" onclick="splitSel(1,this,'both')">Both</button>
+          <button class="split-option" onclick="splitSel(1,this,'dk')">Don't know</button>
         </div>
       </div>
 
       <div id="split-q2" style="display:none">
-        <div class="split-question">Prosisz: "Wskaż lewą ręką to, co widzisz." Co WSKAŻE?</div>
+        <div class="split-question">You ask: "Point with your left hand to what you see." What will they POINT to?</div>
         <div class="split-options">
-          <button class="split-option" onclick="splitSel(2,this,'pencil')">Ołówek</button>
-          <button class="split-option" onclick="splitSel(2,this,'hammer')">Młotek</button>
-          <button class="split-option" onclick="splitSel(2,this,'both')">Oba</button>
-          <button class="split-option" onclick="splitSel(2,this,'nothing')">Nic nie wskaże</button>
+          <button class="split-option" onclick="splitSel(2,this,'pencil')">Pencil</button>
+          <button class="split-option" onclick="splitSel(2,this,'hammer')">Hammer</button>
+          <button class="split-option" onclick="splitSel(2,this,'both')">Both</button>
+          <button class="split-option" onclick="splitSel(2,this,'nothing')">Nothing</button>
         </div>
       </div>
 
       <div class="split-reveal" id="split-reveal">
-        <h3>Co się właśnie stało?</h3>
+        <h3>What just happened?</h3>
         <p>
-          Pacjent MÓWI "ołówek," bo ośrodki mowy znajdują się w lewej półkuli, a lewa półkula otrzymuje informację z prawego pola widzenia, gdzie był ołówek.
+          The patient SAYS "pencil," because the speech centres sit in the left hemisphere, and the left hemisphere received the information from the right visual field, where the pencil was.
         </p>
         <p style="margin-top:0.75rem;">
-          Ale lewą ręką WSKAZUJE MŁOTEK, bo lewą ręką steruje prawa półkula, a prawa półkula otrzymuje informację z lewego pola widzenia, gdzie był młotek.
+          But with the left hand it POINTS TO THE HAMMER, because the left hand is controlled by the right hemisphere, and the right hemisphere received the information from the left visual field, where the hammer was.
         </p>
         <p style="margin-top:0.75rem;">
-          Jeden mózg. Dwa umysły. Każdy widzi co innego. A pacjent nie zdaje sobie sprawy z tej rozbieżności.
+          One brain. Two minds. Each sees something different. And the patient is unaware of the split.
         </p>
         <p style="margin-top:1rem;color:var(--amber);font-family:'Crimson Pro',serif;font-style:italic;font-size:1.05rem;">
-          Twoje poczucie bycia "jedną osobą" to konstrukcja. Twój mózg buduje tę jedność z części.
+          Your sense of being "one person" is a construction. Your brain builds that unity out of parts.
         </p>
       </div>
     </div>
@@ -360,28 +360,28 @@ body::before {
     <div class="section-header">
       <div class="section-icon">🔮</div>
       <div class="section-info">
-        <div class="section-name">Na zakończenie</div>
-        <div class="section-desc">Co zabierasz z tego spotkania?</div>
+        <div class="section-name">To close</div>
+        <div class="section-desc">What do you take from this session?</div>
       </div>
-      <div class="section-status">ZABLOKOWANE</div>
+      <div class="section-status">LOCKED</div>
     </div>
     <div class="section-content">
-      <div class="reflection-prompt">Co nowego wiesz o swoim umyśle?</div>
-      <textarea class="reflection-textarea" id="reflection-text" placeholder="Napisz mi co Cię zainteresowało (odpowiedzi są anonimowe)" rows="4"></textarea>
-      <button class="btn-send" id="send-btn" onclick="sendReflection()">Wyślij</button>
-      <div id="send-status" style="display:none;text-align:center;margin-top:0.75rem;font-size:0.85rem;color:var(--teal);">✓ Wysłano. Dziękuję!</div>
+      <div class="reflection-prompt">Whose model will you redraw?</div>
+      <textarea class="reflection-textarea" id="reflection-text" placeholder="Write what stayed with you (answers are anonymous)" rows="4"></textarea>
+      <button class="btn-send" id="send-btn" onclick="sendReflection()">Send</button>
+      <div id="send-status" style="display:none;text-align:center;margin-top:0.75rem;font-size:0.85rem;color:var(--teal);">✓ Sent. Thank you!</div>
 
       <div class="contact-card">
-        <h3>Kognitywistyka na UwB</h3>
-        <div class="contact-item">Wydział Filozofii i Kognitywistyki</div>
-        <div class="contact-item">Uniwersytet w Białymstoku</div>
+        <h3>Cognitive Science at UwB</h3>
+        <div class="contact-item">Faculty of Philosophy and Cognitive Science</div>
+        <div class="contact-item">University of Białystok</div>
         <div class="contact-item" style="margin-top:0.75rem;">
-          mgr Olgierd Borowiecki<br>
+          Olgierd Borowiecki, M.A.<br>
           <a href="mailto:o.borowiecki@uwb.edu.pl">o.borowiecki@uwb.edu.pl</a>
         </div>
         <div class="contact-highlight">
-          Kognitywistyka to filozofia, neuronauka, sztuczna inteligencja, psychologia i językoznawstwo w jednym.<br><br>
-          To nie jest łatwa ścieżka. Dlatego jest warta zachodu.
+          Cognitive science is philosophy, neuroscience, artificial intelligence, psychology and linguistics in one.<br><br>
+          It is not an easy path. That is why it is worth it.
         </div>
       </div>
     </div>
@@ -390,8 +390,8 @@ body::before {
 
 <!-- UNLOCK BAR -->
 <div class="global-unlock" id="global-unlock" style="display:none">
-  <input type="text" id="global-code-input" placeholder="Wpisz kod..." autocomplete="off" maxlength="20">
-  <button onclick="tryUnlock()">Odblokuj</button>
+  <input type="text" id="global-code-input" placeholder="Enter code..." autocomplete="off" maxlength="20">
+  <button onclick="tryUnlock()">Unlock</button>
 </div>
 
 <script>
@@ -401,7 +401,7 @@ const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwPAPZfAemRm-sRR_FbtW
 // === STATE ===
 const sc = {};
 const QS = ['v1','v2','v3'];
-const CODES = { 'SPLIT':'split', 'MEMORY':'future', 'PAMIĘĆ':'future', 'PAMIEC':'future' };
+const CODES = { 'SPLIT':'split', 'TOGETHER':'future', 'MEMORY':'future' };
 const unlocked = new Set(['imagery']);
 const completed = new Set();
 
@@ -439,14 +439,14 @@ function submitImagery() {
 
   let label, desc;
   if (total <= 4) {
-    label = 'Afantazja / Niska wyobraźnia';
-    desc = 'Twój umysł prawdopodobnie nie generuje wyraźnych obrazów mentalnych. Podobnie jak prowadzący tę prezentację! To nie wada. Twój mózg przetwarza informacje inaczej, nie gorzej.';
+    label = 'Aphantasia / low imagery';
+    desc = 'Your mind probably does not generate vivid mental images. Like the person giving this talk! It is not a deficit. Your brain processes information differently, not worse.';
   } else if (total <= 10) {
-    label = 'Standardowa wyobraźnia';
-    desc = 'Widzisz obrazy, ale nie zawsze są krystalicznie wyraźne. Większość ludzi jest tutaj. Twój mózg balansuje między obrazami a innymi formami myślenia.';
+    label = 'Typical imagery';
+    desc = 'You see images, but not always crystal clear. Most people are here. Your brain balances images with other forms of thinking.';
   } else {
-    label = 'Hiperfantazja';
-    desc = 'Twoje obrazy mentalne są niezwykle żywe! Możesz niemal "widzieć" rzeczy, których nie ma przed Twoimi oczami. Twój mózg jest generatorem wewnętrznego kina.';
+    label = 'Hyperphantasia';
+    desc = 'Your mental images are extraordinarily vivid! You can almost "see" things that are not in front of your eyes. Your brain is a generator of inner cinema.';
   }
 
   document.getElementById('profile-label').textContent = label;
@@ -471,12 +471,12 @@ function splitSel(q, btn, ans) {
 function revealSplit() {
   document.querySelectorAll('#split-q1 .split-option').forEach(o => {
     o.style.pointerEvents = 'none';
-    if (o.textContent === 'Ołówek') o.classList.add('correct');
+    if (o.textContent === 'Pencil') o.classList.add('correct');
     else if (o.classList.contains('selected')) o.classList.add('wrong');
   });
   document.querySelectorAll('#split-q2 .split-option').forEach(o => {
     o.style.pointerEvents = 'none';
-    if (o.textContent === 'Młotek') o.classList.add('correct');
+    if (o.textContent === 'Hammer') o.classList.add('correct');
     else if (o.classList.contains('selected')) o.classList.add('wrong');
   });
   document.getElementById('split-reveal').classList.add('visible');
@@ -507,7 +507,7 @@ function unlock(sid) {
   const card = document.getElementById(`section-${sid}`);
   card.classList.remove('locked');
   card.classList.add('unlocked');
-  card.querySelector('.section-status').textContent = 'OTWARTE';
+  card.querySelector('.section-status').textContent = 'OPEN';
   const dot = document.querySelector(`.progress-dot[data-section="${sid}"]`);
   if (dot) dot.classList.add('active');
   setTimeout(() => card.scrollIntoView({ behavior:'smooth', block:'start' }), 300);
@@ -522,7 +522,7 @@ function complete(sid) {
   const card = document.getElementById(`section-${sid}`);
   card.classList.remove('unlocked');
   card.classList.add('completed');
-  card.querySelector('.section-status').textContent = 'UKOŃCZONE';
+  card.querySelector('.section-status').textContent = 'COMPLETED';
   const dot = document.querySelector(`.progress-dot[data-section="${sid}"]`);
   if (dot) { dot.classList.remove('active'); dot.classList.add('done'); }
 }
@@ -534,11 +534,11 @@ function sendReflection() {
 
   const btn = document.getElementById('send-btn');
   btn.disabled = true;
-  btn.textContent = 'Wysyłanie...';
+  btn.textContent = 'Sending...';
 
   setTimeout(() => {
     btn.classList.add('sent');
-    btn.textContent = '✓ Wysłano';
+    btn.textContent = '✓ Sent';
     document.getElementById('send-status').style.display = 'block';
     document.getElementById('reflection-text').disabled = true;
   }, 300);
