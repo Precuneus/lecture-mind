@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Czym jest umysł? Dzień kognitywistyki</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root {
+  --bg-deep: #0e0d0b;
+  --bg-surface: #16140f;
+  --bg-card: #1c1a14;
+  --bg-card-hover: #23201a;
+  --text-primary: #e2ddd4;
+  --text-secondary: #a09888;
+  --text-quiet: #8a8275;
+  --warm: #e8a84c;
+  --candle: #f0c060;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 17px; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: Brygada, Georgia, serif;
+  font-weight: 400;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  min-height: 100dvh;
+  overflow-x: hidden;
+  line-height: 1.55;
+}
+button, input, textarea { font-family: Brygada, Georgia, serif; }
+.screen { display: none; min-height: 100dvh; padding: 2rem 1.25rem; max-width: 560px; margin: 0 auto; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* logo kogni.pl, jak w nagłówku strony */
+.logo { font-family: Poltawski, Georgia, serif; font-size: 28px; font-weight: 500; letter-spacing: .5px; line-height: 1; color: var(--text-primary); }
+.logo-i { position: relative; display: inline-block; }
+.logo-knot { position: absolute; left: calc(50% - .19em); top: -.07em; width: .26em; height: .26em; border-radius: 50%; background: var(--candle); box-shadow: 0 0 0 .075em var(--bg-deep), 0 0 0 .12em rgba(240,192,96,.9), 0 0 .45em .14em rgba(240,192,96,.45); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* WITAJ */
+#welcome { justify-content: center; align-items: center; text-align: center; gap: 2rem; }
+.welcome-title { font-family: Poltawski, Georgia, serif; font-size: 2.3rem; font-weight: 400; line-height: 1.15; }
+.welcome-title em { font-style: italic; color: var(--warm); }
+.welcome-subtitle { font-size: 1rem; color: var(--text-secondary); }
+.welcome-input-group { display: flex; flex-direction: column; gap: .75rem; width: 100%; max-width: 320px; }
+input[type=text], textarea {
+  background: var(--bg-card); border: none; border-radius: 2px; outline: none;
+  color: var(--text-primary); font-size: 1rem; padding: .9rem 1rem;
+}
+input[type=text]::placeholder, textarea::placeholder { color: var(--text-quiet); font-style: italic; }
+input[type=text]:focus-visible, textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--candle); outline-offset: 3px; }
+#nickname-input { text-align: center; }
+.btn {
+  background: var(--warm); color: var(--bg-deep); border: none; border-radius: 2px;
+  padding: .9rem 1.5rem; font-size: 1rem; font-weight: 600; cursor: pointer;
+}
+.btn:disabled { opacity: .35; cursor: not-allowed; }
+.btn.wide { width: 100%; margin-top: 1rem; }
+
+/* PANEL */
+#hub { gap: 1.25rem; padding-bottom: 6rem; }
+.hub-header { display: flex; flex-direction: column; align-items: center; gap: .6rem; padding: .5rem 0 1rem; }
+.hub-greeting { font-family: Poltawski, Georgia, serif; font-size: 1.5rem; color: var(--text-secondary); }
+.hub-greeting span { color: var(--text-primary); }
+
+.section-card { background: var(--bg-card); border-radius: 2px; }
+.section-card.locked { opacity: .55; }
+.section-header { display: flex; align-items: center; gap: .9rem; padding: 1.1rem 1.15rem; }
+.section-info { flex: 1; }
+.section-name { font-family: Poltawski, Georgia, serif; font-size: 1.3rem; line-height: 1.2; }
+.section-desc { font-size: .9rem; color: var(--text-secondary); font-style: italic; }
+.section-status { font-size: .8rem; font-style: italic; color: var(--text-quiet); background: var(--bg-surface); padding: .2rem .55rem; border-radius: 2px; white-space: nowrap; }
+.unlocked .section-status { color: var(--warm); }
+.completed .section-status { color: var(--text-secondary); }
+.section-content { display: none; padding: 0 1.15rem 1.4rem; }
+.section-card.unlocked .section-content, .section-card.completed .section-content { display: block; }
+
+/* WYOBRAŹNIA */
+.lead { font-size: .95rem; color: var(--text-secondary); margin-bottom: 1.1rem; }
+.lead span { color: var(--text-quiet); font-style: italic; }
+.imagery-question { background: var(--bg-surface); border-radius: 2px; padding: 1rem; margin-bottom: .75rem; }
+.imagery-prompt { font-size: 1rem; line-height: 1.5; margin-bottom: .75rem; }
+.imagery-scale { display: flex; gap: .35rem; }
+.imagery-scale button {
+  flex: 1; aspect-ratio: 1; border: none; background: var(--bg-card); border-radius: 2px;
+  color: var(--text-secondary); font-size: 1.05rem; cursor: pointer;
+}
+.imagery-scale button.selected { background: var(--warm); color: var(--bg-deep); font-weight: 600; }
+.imagery-labels { display: flex; justify-content: space-between; gap: 1rem; font-size: .8rem; font-style: italic; color: var(--text-quiet); margin-top: .35rem; }
+.imagery-labels span:last-child { text-align: right; }
+
+.imagery-result { display: none; text-align: center; padding: 1.4rem 1rem 1.2rem; background: var(--bg-surface); border-radius: 2px; margin-top: 1rem; }
+.imagery-result.visible { display: block; }
+.score { font-family: Poltawski, Georgia, serif; font-size: 2.8rem; line-height: 1; color: var(--warm); }
+.score small { font-size: 1rem; color: var(--text-quiet); }
+.result-label { font-family: Poltawski, Georgia, serif; font-size: 1.3rem; margin: .6rem 0 .3rem; }
+.result-desc { font-size: .95rem; color: var(--text-secondary); }
+.scale-line { margin-top: 1.3rem; height: 4px; background: var(--bg-card); border-radius: 2px; position: relative; }
+.scale-marker { position: absolute; top: -7px; width: 18px; height: 18px; border-radius: 50%; background: var(--warm); transform: translateX(-50%); transition: left .8s ease-out; left: 50%; }
+.scale-ends { display: flex; justify-content: space-between; font-size: .85rem; font-style: italic; color: var(--text-quiet); margin-top: .55rem; }
+
+/* ROZDZIELONY MÓZG */
+.split-setup { font-size: 1rem; color: var(--text-secondary); margin-bottom: 1rem; }
+.split-diagram { display: flex; align-items: stretch; gap: .6rem; margin: 0 0 1.25rem; }
+.visual-field { flex: 1; text-align: center; padding: .9rem .5rem; border-radius: 2px; background: var(--bg-surface); }
+.field-label { font-size: .8rem; font-style: italic; color: var(--text-quiet); margin-bottom: .4rem; }
+.field-object svg { width: 46px; height: 46px; stroke: var(--text-primary); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.field-name { font-size: 1rem; }
+.field-processing { font-size: .8rem; font-style: italic; color: var(--text-secondary); margin-top: .3rem; }
+.cut { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; width: 34px; }
+.cut-line { width: 2px; flex: 1; background: var(--warm); opacity: .7; }
+.cut-label { font-size: .7rem; font-style: italic; color: var(--warm); writing-mode: vertical-rl; transform: rotate(180deg); }
+.split-question { font-size: 1.05rem; margin-bottom: .7rem; }
+.split-options { display: flex; flex-direction: column; gap: .45rem; margin-bottom: 1.2rem; }
+.split-option {
+  background: var(--bg-surface); border: none; border-radius: 2px; padding: .8rem 1rem;
+  font-size: 1rem; color: var(--text-primary); cursor: pointer; text-align: left;
+}
+.split-option.selected { background: var(--warm); color: var(--bg-deep); }
+.split-option.correct { background: var(--text-primary); color: var(--bg-deep); }
+.split-option.correct::after { content: '  ✓ tak'; font-style: italic; }
+.split-option.wrong { opacity: .45; }
+.split-reveal { display: none; background: var(--bg-surface); border-radius: 2px; padding: 1.1rem 1.15rem; }
+.split-reveal.visible { display: block; }
+.split-reveal h3 { font-family: Poltawski, Georgia, serif; font-weight: 400; font-size: 1.3rem; margin-bottom: .5rem; }
+.split-reveal p { font-size: .98rem; color: var(--text-secondary); }
+.split-reveal p + p { margin-top: .7rem; }
+.split-reveal .close-line { color: var(--text-primary); font-style: italic; }
+
+/* NA ZAKOŃCZENIE */
+.reflection-prompt { font-family: Poltawski, Georgia, serif; font-size: 1.35rem; margin-bottom: .8rem; }
+textarea { width: 100%; min-height: 110px; resize: vertical; line-height: 1.5; }
+.btn.sent { background: var(--bg-surface); color: var(--text-secondary); cursor: default; }
+.send-status { display: none; text-align: center; margin-top: .7rem; font-size: .95rem; font-style: italic; color: var(--text-secondary); }
+.next { margin-top: 1.4rem; display: flex; flex-direction: column; gap: .5rem; }
+.next a { display: block; background: var(--bg-surface); border-radius: 2px; padding: .9rem 1rem; color: var(--text-primary); text-decoration: none; }
+.next a b { font-family: Poltawski, Georgia, serif; font-weight: 500; font-size: 1.15rem; display: block; color: var(--warm); }
+.next a span { font-size: .9rem; color: var(--text-secondary); font-style: italic; }
+.contact { margin-top: 1.4rem; text-align: center; font-size: .95rem; color: var(--text-secondary); }
+.contact a { color: var(--warm); text-underline-offset: 3px; }
+.contact .who { color: var(--text-primary); margin-top: .5rem; }
+
+/* PASEK KODU */
+.global-unlock {
+  position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg-surface);
+  padding: .75rem 1rem calc(.75rem + env(safe-area-inset-bottom)); display: flex; gap: .5rem; z-index: 100; justify-content: center;
+}
+.global-unlock input { flex: 1; max-width: 400px; text-transform: uppercase; letter-spacing: .06em; padding: .7rem .9rem; }
+.global-unlock input::placeholder { text-transform: none; letter-spacing: 0; }
+.global-unlock button { padding: 0 1.3rem; }
+.global-unlock.error input { box-shadow: inset 0 0 0 2px var(--warm); }
+
+@media (prefers-reduced-motion: reduce) { .scale-marker { transition: none; } }
+</style>
+</head>
+<body>
+
+<!-- WITAJ -->
+<div id="welcome" class="screen active">
+  <div class="logo">kogn<span class="logo-i" aria-hidden="true">ı<span class="logo-knot"></span></span><span class="sr">i</span>.pl</div>
+  <div class="welcome-title">Czym jest<br><em>umysł</em>?</div>
+  <div class="welcome-subtitle">Witaj w eksperymencie.<br>Za chwilę dowiesz się czegoś o swoim umyśle w swoim mózgu.</div>
+  <div class="welcome-input-group">
+    <input type="text" id="nickname-input" placeholder="Twój pseudonim" maxlength="20" autocomplete="off" aria-label="Twój pseudonim">
+    <button class="btn" id="enter-btn" disabled>Wchodzę</button>
+  </div>
+</div>
+
+<!-- PANEL -->
+<div id="hub" class="screen">
+  <div class="hub-header">
+    <div class="logo">kogn<span class="logo-i" aria-hidden="true">ı<span class="logo-knot"></span></span><span class="sr">i</span>.pl</div>
+    <div class="hub-greeting">Witaj, <span id="user-nickname"></span></div>
+  </div>
+
+  <!-- WYOBRAŹNIA -->
+  <div class="section-card unlocked" id="section-imagery">
+    <div class="section-header">
+      <div class="section-info">
+        <div class="section-name">Wyobraźnia</div>
+        <div class="section-desc">Jak działa Twoje wewnętrzne kino?</div>
+      </div>
+      <div class="section-status">otwarte</div>
+    </div>
+    <div class="section-content">
+      <p class="lead">Oceń wyrazistość każdego wyobrażenia w skali od 0 do 5.<br>
+        <span>0 to brak obrazu, 5 to obraz tak wyraźny jak rzeczywistość.</span></p>
+
+      <div class="imagery-question" data-q="v1">
+        <div class="imagery-prompt">Zamknij oczy. Wyobraź sobie twarz kogoś bliskiego. Jak wyraźnie widzisz twarz? Czy dostrzegasz detale? Czy twarz zmienia wyraz? Ile szczegółów widzisz?</div>
+        <div class="imagery-scale">
+          <button onclick="sel('v1',0)">0</button><button onclick="sel('v1',1)">1</button>
+          <button onclick="sel('v1',2)">2</button><button onclick="sel('v1',3)">3</button>
+          <button onclick="sel('v1',4)">4</button><button onclick="sel('v1',5)">5</button>
+        </div>
+        <div class="imagery-labels"><span>Brak obrazu</span><span>Jak zdjęcie</span></div>
+      </div>
+      <div class="imagery-question" data-q="v2">
+        <div class="imagery-prompt">Wyobraź sobie Rynek Kościuszki. Ile szczegółów widzisz? Fontannę? Cały plac? Czy możesz się obrócić i przejść po rynku?</div>
+        <div class="imagery-scale">
+          <button onclick="sel('v2',0)">0</button><button onclick="sel('v2',1)">1</button>
+          <button onclick="sel('v2',2)">2</button><button onclick="sel('v2',3)">3</button>
+          <button onclick="sel('v2',4)">4</button><button onclick="sel('v2',5)">5</button>
+        </div>
+        <div class="imagery-labels"><span>Nic nie widzę</span><span>Jestem tam i mogę chodzić wszędzie!</span></div>
+      </div>
+      <div class="imagery-question" data-q="v3">
+        <div class="imagery-prompt">Czy zdarza Ci się śnić sny tak wyraźne, że po kilku dniach musisz się zastanowić, czy to był sen, czy to wydarzyło się naprawdę?</div>
+        <div class="imagery-scale">
+          <button onclick="sel('v3',0)">0</button><button onclick="sel('v3',1)">1</button>
+          <button onclick="sel('v3',2)">2</button><button onclick="sel('v3',3)">3</button>
+          <button onclick="sel('v3',4)">4</button><button onclick="sel('v3',5)">5</button>
+        </div>
+        <div class="imagery-labels"><span>Moje sny są bez obrazu</span><span>Śnię fotorealistyczne sny</span></div>
+      </div>
+
+      <button class="btn wide" id="imagery-submit" disabled onclick="submitImagery()">Sprawdź swój wynik</button>
+
+      <div class="imagery-result" id="imagery-result">
+        <div class="score"><span id="score-value">0</span> <small>/ 15</small></div>
+        <div class="result-label" id="profile-label"></div>
+        <div class="result-desc" id="profile-desc"></div>
+        <div class="scale-line"><div class="scale-marker" id="score-marker"></div></div>
+        <div class="scale-ends"><span>Afantazja</span><span>Hiperfantazja</span></div>
+        <div class="result-desc">Te pytania to jeszcze nie diagnoza.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROZDZIELONY MÓZG -->
+  <div class="section-card locked" id="section-split">
+    <div class="section-header">
+      <div class="section-info">
+        <div class="section-name">Rozdzielony mózg</div>
+        <div class="section-desc">Co jeśli dwa umysły żyją w jednej głowie?</div>
+      </div>
+      <div class="section-status">zablokowane</div>
+    </div>
+    <div class="section-content">
+      <p class="split-setup">U pacjenta z ciężką epilepsją przecięto ciało modzelowate, główne połączenie między lewą i prawą półkulą. Teraz, gdy obraz błyśnie na ułamek sekundy, a pacjent patrzy w środek, informacja z lewego pola widzenia dociera tylko do prawej półkuli, a z prawego pola widzenia tylko do lewej.</p>
+      <div class="split-diagram">
+        <div class="visual-field">
+          <div class="field-label">Lewe pole widzenia</div>
+          <div class="field-object"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M27 21 L11 37 a3 3 0 0 0 4 4 L31 25"/><path d="M22 14 l8-6 l12 12 l-6 8 z"/><path d="M30 8 l5 -2"/></svg></div>
+          <div class="field-name">młotek</div>
+          <div class="field-processing">do prawej półkuli</div>
+        </div>
+        <div class="cut" aria-hidden="true"><div class="cut-line"></div><div class="cut-label">przecięte</div><div class="cut-line"></div></div>
+        <div class="visual-field">
+          <div class="field-label">Prawe pole widzenia</div>
+          <div class="field-object"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M33 7 l8 8 l-22 22 l-11 3 l3 -11 z"/><path d="M29 11 l8 8"/><path d="M11 29 l8 8"/></svg></div>
+          <div class="field-name">ołówek</div>
+          <div class="field-processing">do lewej półkuli</div>
+        </div>
+      </div>
+
+      <div id="split-q1">
+        <div class="split-question">Pytasz pacjenta: „Co widzisz?”. Co powie?</div>
+        <div class="split-options">
+          <button class="split-option" data-a="pencil" onclick="splitSel(1,this)">Ołówek</button>
+          <button class="split-option" data-a="hammer" onclick="splitSel(1,this)">Młotek</button>
+          <button class="split-option" data-a="both" onclick="splitSel(1,this)">Oba</button>
+          <button class="split-option" data-a="dk" onclick="splitSel(1,this)">Nie wiem</button>
+        </div>
+      </div>
+
+      <div id="split-q2" style="display:none">
+        <div class="split-question">Prosisz: „Wskaż lewą ręką to, co widzisz”. Co wskaże?</div>
+        <div class="split-options">
+          <button class="split-option" data-a="pencil" onclick="splitSel(2,this)">Ołówek</button>
+          <button class="split-option" data-a="hammer" onclick="splitSel(2,this)">Młotek</button>
+          <button class="split-option" data-a="both" onclick="splitSel(2,this)">Oba</button>
+          <button class="split-option" data-a="nothing" onclick="splitSel(2,this)">Nic nie wskaże</button>
+        </div>
+      </div>
+
+      <div class="split-reveal" id="split-reveal">
+        <h3>Co się właśnie stało?</h3>
+        <p>Pacjent mówi „ołówek”, bo u niego, jak u większości ludzi, mówi lewa półkula, a lewa półkula otrzymuje informację z prawego pola widzenia, gdzie był ołówek.</p>
+        <p>Ale lewą ręką wskazuje młotek, bo lewą ręką steruje prawa półkula, a prawa półkula otrzymuje informację z lewego pola widzenia, gdzie był młotek.</p>
+        <p>Jedna głowa, dwie perspektywy. Każda widzi co innego, a pacjent nie zdaje sobie sprawy z tej rozbieżności.</p>
+        <p class="close-line">Twoje „ja” to perspektywy, które cały czas się wymieniają. Przecięcie pokazuje, co zostaje, gdy wymiana ustaje.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- NA ZAKOŃCZENIE -->
+  <div class="section-card locked" id="section-future">
+    <div class="section-header">
+      <div class="section-info">
+        <div class="section-name">Na zakończenie</div>
+        <div class="section-desc">Co zabierasz z tego spotkania?</div>
+      </div>
+      <div class="section-status">zablokowane</div>
+    </div>
+    <div class="section-content">
+      <div class="reflection-prompt">Co nowego wiesz o swoim umyśle?</div>
+      <textarea id="reflection-text" placeholder="Napisz, co Cię zainteresowało. Odpowiedzi są anonimowe." rows="4" aria-label="Co Cię zainteresowało"></textarea>
+      <button class="btn wide" id="send-btn" onclick="sendReflection()">Wyślij</button>
+      <div class="send-status" id="send-status">Wysłano. Dziękuję!</div>
+
+      <div class="next">
+        <a href="https://alejak.si/laboratorium/wybor/"><b>Twój wybór</b><span>Czy zauważysz, że ktoś podmienił Twój wybór?</span></a>
+        <a href="https://alejak.si/laboratorium/"><b>Laboratorium</b><span>Wszystkie eksperymenty na alejak.si</span></a>
+        <a href="https://kogni.pl/"><b>kogni.pl</b><span>Atlas mózgu, animacje i wiki</span></a>
+      </div>
+
+      <div class="contact">
+        <div>Kognitywistyka na Uniwersytecie w Białymstoku</div>
+        <div>Wydział Filozofii i Kognitywistyki</div>
+        <div class="who">Olgierd Borowiecki<br><a href="mailto:o.borowiecki@uwb.edu.pl">o.borowiecki@uwb.edu.pl</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PASEK KODU -->
+<div class="global-unlock" id="global-unlock" style="display:none">
+  <input type="text" id="global-code-input" placeholder="Wpisz kod" autocomplete="off" maxlength="20" aria-label="Kod">
+  <button class="btn" onclick="tryUnlock()">Odblokuj</button>
+</div>
+
+<script>
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwPAPZfAemRm-sRR_FbtW3ZAPljondsI1qHwTEGeLq-8s2HmmfkApjnM11TvAiSX1KN8g/exec';
+
+const sc = {};
+const QS = ['v1','v2','v3'];
+const CODES = { 'SPLIT':'split', 'JAK':'future', 'MEMORY':'future' };
+const unlocked = new Set(['imagery']);
+const completed = new Set();
+
+const ni = document.getElementById('nickname-input');
+const eb = document.getElementById('enter-btn');
+ni.addEventListener('input', () => eb.disabled = !ni.value.trim());
+ni.addEventListener('keydown', e => { if (e.key === 'Enter' && ni.value.trim()) go(); });
+eb.addEventListener('click', go);
+
+const store = {
+  get() { try { return JSON.parse(sessionStorage.getItem('dk-2026') || '{}'); } catch (e) { return {}; } },
+  save() { try { sessionStorage.setItem('dk-2026', JSON.stringify({ nick: ni.value.trim(), sc, unlocked: [...unlocked], completed: [...completed] })); } catch (e) {} }
+};
+
+function go() {
+  document.getElementById('user-nickname').textContent = ni.value.trim();
+  store.save();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('hub').classList.add('active');
+  document.getElementById('global-unlock').style.display = 'flex';
+}
+
+function sel(q, v) {
+  sc[q] = v;
+  document.querySelectorAll(`.imagery-question[data-q="${q}"] .imagery-scale button`)
+    .forEach((b, i) => b.classList.toggle('selected', i === v));
+  document.getElementById('imagery-submit').disabled = !QS.every(id => id in sc);
+  store.save();
+}
+
+function submitImagery() {
+  const total = (sc.v1||0) + (sc.v2||0) + (sc.v3||0);
+  document.getElementById('imagery-submit').style.display = 'none';
+  document.getElementById('imagery-result').classList.add('visible');
+  document.getElementById('score-value').textContent = total;
+  document.getElementById('score-marker').style.left = (total/15*100) + '%';
+  let label, desc;
+  if (total <= 4) {
+    label = 'Afantazja albo słaba wyobraźnia wzrokowa';
+    desc = 'Twój umysł prawdopodobnie nie tworzy wyraźnych obrazów. Podobnie jak umysł prowadzącego! To nie wada. Twój mózg przetwarza informacje inaczej, nie gorzej.';
+  } else if (total <= 10) {
+    label = 'Typowa wyobraźnia';
+    desc = 'Widzisz obrazy, ale nie zawsze są wyraźne. Większość ludzi jest tutaj.';
+  } else {
+    label = 'Hiperfantazja albo bardzo żywa wyobraźnia wzrokowa';
+    desc = 'Twoje obrazy są niezwykle żywe. Możesz niemal widzieć rzeczy, których nie ma przed Twoimi oczami.';
+  }
+  document.getElementById('profile-label').textContent = label;
+  document.getElementById('profile-desc').textContent = desc;
+  complete('imagery');
+}
+
+function splitSel(q, btn) {
+  const cont = document.getElementById(`split-q${q}`);
+  cont.querySelectorAll('.split-option').forEach(o => o.classList.remove('selected'));
+  btn.classList.add('selected');
+  if (q === 1) setTimeout(() => {
+    const q2 = document.getElementById('split-q2');
+    q2.style.display = 'block';
+    q2.scrollIntoView({ behavior:'smooth', block:'center' });
+  }, 400);
+  if (q === 2) setTimeout(revealSplit, 500);
+}
+
+function revealSplit() {
+  [['#split-q1','pencil'], ['#split-q2','hammer']].forEach(([id, right]) => {
+    document.querySelectorAll(id + ' .split-option').forEach(o => {
+      o.disabled = true;
+      if (o.dataset.a === right) { o.classList.remove('selected'); o.classList.add('correct'); }
+      else if (o.classList.contains('selected')) o.classList.add('wrong');
+    });
+  });
+  const r = document.getElementById('split-reveal');
+  r.classList.add('visible');
+  r.scrollIntoView({ behavior:'smooth', block:'start' });
+  complete('split');
+}
+
+const gi = document.getElementById('global-code-input');
+const gb = document.getElementById('global-unlock');
+gi.addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
+
+function tryUnlock() {
+  const code = gi.value.trim().toUpperCase();
+  const sid = CODES[code];
+  if (sid && !unlocked.has(sid)) {
+    unlock(sid);
+    gi.value = '';
+    gb.classList.remove('error');
+  } else {
+    gb.classList.add('error');
+    setTimeout(() => gb.classList.remove('error'), 700);
+  }
+}
+
+function unlock(sid) {
+  unlocked.add(sid);
+  const card = document.getElementById(`section-${sid}`);
+  card.classList.remove('locked');
+  card.classList.add('unlocked');
+  card.querySelector('.section-status').textContent = 'otwarte';
+  if (!restoring) setTimeout(() => card.scrollIntoView({ behavior:'smooth', block:'start' }), 300);
+  store.save();
+  if (unlocked.size >= 3) {
+    gb.style.display = 'none';
+    document.getElementById('hub').style.paddingBottom = '2rem';
+  }
+}
+
+function complete(sid) {
+  completed.add(sid);
+  const card = document.getElementById(`section-${sid}`);
+  card.classList.remove('unlocked');
+  card.classList.add('completed');
+  card.querySelector('.section-status').textContent = 'ukończone';
+  store.save();
+}
+
+function sendReflection() {
+  const text = document.getElementById('reflection-text').value.trim();
+  if (!text) return;
+  const btn = document.getElementById('send-btn');
+  btn.disabled = true;
+  btn.textContent = 'Wysyłanie…';
+  const payload = {
+    timestamp: new Date().toISOString(),
+    reflection: text,
+    visual: (sc.v1||0) + (sc.v2||0) + (sc.v3||0)
+  };
+  const done = () => {
+    btn.classList.add('sent');
+    btn.textContent = 'Wysłano';
+    document.getElementById('send-status').style.display = 'block';
+    document.getElementById('reflection-text').disabled = true;
+    complete('future');
+  };
+  fetch(SHEET_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+    .then(done)
+    .catch(() => { btn.disabled = false; btn.textContent = 'Nie wysłano, spróbuj jeszcze raz'; });
+}
+
+let restoring = false;
+(function restore() {
+  const st = store.get();
+  if (!st.nick) return;
+  restoring = true;
+  ni.value = st.nick;
+  go();
+  Object.entries(st.sc || {}).forEach(([q, v]) => sel(q, v));
+  (st.unlocked || []).forEach(sid => { if (!unlocked.has(sid)) unlock(sid); });
+  if ((st.completed || []).includes('imagery') && QS.every(id => id in sc)) submitImagery();
+  restoring = false;
+})();
+</script>
+</body>
+</html>
