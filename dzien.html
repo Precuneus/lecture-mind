@@ -134,6 +134,8 @@ textarea { width: 100%; min-height: 110px; resize: vertical; line-height: 1.5; }
 .btn.sent { background: var(--bg-surface); color: var(--text-secondary); cursor: default; }
 .voice-step { display: none; margin-top: 1.2rem; }
 .voice-step.visible { display: block; }
+.sum-l { display: block; margin: .9rem 0 .35rem; font-style: italic; color: var(--text-secondary); }
+.sum-gap { margin-top: 2rem; }
 .send-status { display: none; text-align: center; margin-top: .7rem; font-size: .95rem; font-style: italic; color: var(--text-secondary); }
 .next { margin-top: 1.4rem; display: flex; flex-direction: column; gap: .5rem; }
 .next a { display: block; background: var(--bg-surface); border-radius: 2px; padding: .9rem 1rem; color: var(--text-primary); text-decoration: none; }
@@ -323,33 +325,28 @@ textarea { width: 100%; min-height: 110px; resize: vertical; line-height: 1.5; }
   <div class="section-card locked" id="section-future">
     <div class="section-header">
       <div class="section-info">
-        <div class="section-name">Dlaczego jeszcze?</div>
-        <div class="section-desc">Kognitywistyka w praktyce</div>
+        <div class="section-name">Podsumowanie</div>
+        <div class="section-desc">Co i dlaczego, Twoimi słowami</div>
       </div>
       <div class="section-status">zablokowane</div>
     </div>
     <div class="section-content">
-      <div id="jak-q1">
-        <div class="split-question" id="jak-pyt">Dlaczego masz albo nie masz głosu w głowie?</div>
-        <textarea id="jak-h1" rows="3" placeholder="Twoja hipoteza" aria-label="Twoja hipoteza"></textarea>
-        <button class="btn wide" id="jak-next1" onclick="jakNext(1)">Dalej</button>
-      </div>
-      <div class="voice-step" id="jak-q2">
-        <div class="split-question">A dlaczego jeszcze?</div>
-        <textarea id="jak-h2" rows="3" placeholder="Inna hipoteza" aria-label="Inna hipoteza"></textarea>
-        <button class="btn wide" id="jak-next2" onclick="jakNext(2)">Dalej</button>
-      </div>
-      <div class="voice-step" id="jak-q3">
-        <div class="split-question">A dlaczego jeszcze?</div>
-        <textarea id="jak-h3" rows="3" placeholder="Jeszcze inna hipoteza" aria-label="Jeszcze inna hipoteza"></textarea>
-        <button class="btn wide" id="jak-send" onclick="sendJak()">Wyślij</button>
-        <div class="send-status" id="jak-status">Wysłano.</div>
-      </div>
-      <div class="voice-step" id="jak-end">
-      <div class="reflection-prompt">Co nowego wiesz o swoim umyśle?</div>
-      <textarea id="reflection-text" placeholder="Napisz, co Cię zainteresowało. Odpowiedzi są anonimowe." rows="4" aria-label="Co Cię zainteresowało"></textarea>
-      <button class="btn wide" id="send-btn" onclick="sendReflection()">Wyślij</button>
+      <div class="reflection-prompt">Nazwij słowami co i dlaczego.</div>
+      <div class="split-question">Napisz do prowadzącego.</div>
+      <label class="sum-l" for="me-co">Co?</label>
+      <textarea id="me-co" rows="2" placeholder="Co dziś było nowe?"></textarea>
+      <label class="sum-l" for="me-dl">Dlaczego?</label>
+      <textarea id="me-dl" rows="2" placeholder="Dlaczego tak jest?"></textarea>
+      <button class="btn wide" id="send-btn" onclick="sendReflection()">Wyślij do prowadzącego</button>
       <div class="send-status" id="send-status">Wysłano. Dziękuję!</div>
+
+      <div class="split-question sum-gap">Napisz do siebie.</div>
+      <label class="sum-l" for="ja-co">Co?</label>
+      <textarea id="ja-co" rows="2" placeholder="Co chcesz zapamiętać?"></textarea>
+      <label class="sum-l" for="ja-dl">Dlaczego?</label>
+      <textarea id="ja-dl" rows="2" placeholder="Dlaczego to dla Ciebie ważne?"></textarea>
+      <button class="btn wide" id="keep-btn" onclick="keepForMe()">Zachowaj dla siebie</button>
+      <div class="send-status" id="keep-status">Skopiowano. Wklej do swoich notatek.</div>
 
       <div class="next">
         <a href="https://alejak.si/laboratorium/wybor/"><b>Twój wybór</b><span>Czy zauważysz, że ktoś podmienił Twój wybór?</span></a>
@@ -361,7 +358,6 @@ textarea { width: 100%; min-height: 110px; resize: vertical; line-height: 1.5; }
         <div>Kognitywistyka na Uniwersytecie w Białymstoku</div>
         <div>Wydział Filozofii i Kognitywistyki</div>
         <div class="who">Olgierd Borowiecki<br><a href="mailto:o.borowiecki@uwb.edu.pl">o.borowiecki@uwb.edu.pl</a></div>
-      </div>
       </div>
     </div>
   </div>
@@ -422,45 +418,6 @@ function voiceTexts() {
   const nie = voice.ma === 'Nie mam';
   document.getElementById('voice-q2-text').textContent = nie ? 'Jeśli chcesz, napisz, jak myślisz bez głosu.' : 'Jeśli chcesz, napisz o swoich głosach.';
   document.getElementById('voice-about').placeholder = nie ? 'Słowami? Obrazami? Inaczej?' : 'Jak brzmi? Jak jest wyraźny?';
-  document.getElementById('jak-pyt').textContent = voice.ma === 'Mam' ? 'Dlaczego masz głos w głowie?' : nie ? 'Dlaczego nie masz głosu w głowie?' : 'Dlaczego masz albo nie masz głosu w głowie?';
-}
-
-function jakNext(n) {
-  const v = document.getElementById('jak-h' + n).value.trim();
-  if (!v) return;
-  voice['j' + n] = v;
-  store.save();
-  showStep('jak-q' + (n + 1));
-}
-
-function jakDone() {
-  const btn = document.getElementById('jak-send');
-  btn.disabled = true;
-  btn.classList.add('sent');
-  btn.textContent = 'Wysłano';
-  document.getElementById('jak-status').style.display = 'block';
-  ['jak-h1','jak-h2','jak-h3'].forEach(id => document.getElementById(id).disabled = true);
-  ['jak-next1','jak-next2'].forEach(id => document.getElementById(id).disabled = true);
-  voice.jsent = true;
-  store.save();
-  showStep('jak-end');
-}
-
-function sendJak() {
-  const h = document.getElementById('jak-h3').value.trim();
-  if (!h) return;
-  voice.j3 = h;
-  const btn = document.getElementById('jak-send');
-  btn.disabled = true;
-  btn.textContent = 'Wysyłanie…';
-  const payload = {
-    timestamp: new Date().toISOString(),
-    reflection: 'Dlaczego jeszcze. Ma: ' + (voice.ma || '') + '. Hipoteza 1: ' + (voice.j1 || '') + '. Hipoteza 2: ' + (voice.j2 || '') + '. Hipoteza 3: ' + h,
-    visual: ''
-  };
-  fetch(SHEET_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-    .then(jakDone)
-    .catch(() => { btn.disabled = false; btn.textContent = 'Nie wysłano, spróbuj jeszcze raz'; });
 }
 
 function voiceNext() {
@@ -597,26 +554,41 @@ function complete(sid) {
 }
 
 function sendReflection() {
-  const text = document.getElementById('reflection-text').value.trim();
-  if (!text) return;
+  const co = document.getElementById('me-co').value.trim();
+  const dl = document.getElementById('me-dl').value.trim();
+  if (!co && !dl) return;
   const btn = document.getElementById('send-btn');
   btn.disabled = true;
   btn.textContent = 'Wysyłanie…';
   const payload = {
     timestamp: new Date().toISOString(),
-    reflection: text,
+    reflection: 'Podsumowanie. Ma głos: ' + (voice.ma || '') + '. Co: ' + co + '. Dlaczego: ' + dl,
     visual: (sc.v1||0) + (sc.v2||0) + (sc.v3||0)
   };
   const done = () => {
     btn.classList.add('sent');
     btn.textContent = 'Wysłano';
     document.getElementById('send-status').style.display = 'block';
-    document.getElementById('reflection-text').disabled = true;
+    document.getElementById('me-co').disabled = true;
+    document.getElementById('me-dl').disabled = true;
     complete('future');
   };
   fetch(SHEET_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
     .then(done)
     .catch(() => { btn.disabled = false; btn.textContent = 'Nie wysłano, spróbuj jeszcze raz'; });
+}
+
+function keepForMe() {
+  const co = document.getElementById('ja-co').value.trim();
+  const dl = document.getElementById('ja-dl').value.trim();
+  if (!co && !dl) return;
+  const text = 'Dzień kognitywistyki, 9.12.2026\nCo? ' + co + '\nDlaczego? ' + dl;
+  const copied = () => { document.getElementById('keep-status').style.display = 'block'; };
+  if (navigator.share) {
+    navigator.share({ title: 'Dzień kognitywistyki', text }).catch(() => {});
+  } else if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(copied).catch(() => {});
+  }
 }
 
 let restoring = false;
@@ -634,9 +606,6 @@ let restoring = false;
   if ('o' in v0) { document.getElementById('voice-about').value = v0.o; voiceNext(); }
   if (v0.h) { voice.h = v0.h; document.getElementById('voice-hyp').value = v0.h; }
   if (v0.sent) voiceDone();
-  [1, 2].forEach(n => { if (v0['j' + n]) { document.getElementById('jak-h' + n).value = v0['j' + n]; jakNext(n); } });
-  if (v0.j3) { voice.j3 = v0.j3; document.getElementById('jak-h3').value = v0.j3; }
-  if (v0.jsent) jakDone();
   Object.entries(st.sc || {}).forEach(([q, v]) => sel(q, v));
   (st.unlocked || []).forEach(sid => { if (!unlocked.has(sid)) unlock(sid); });
   if ((st.completed || []).includes('imagery') && QS.every(id => id in sc)) submitImagery();
