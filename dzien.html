@@ -132,6 +132,8 @@ input[type=text]:focus-visible, textarea:focus-visible, button:focus-visible, a:
 .reflection-prompt { font-family: Poltawski, Georgia, serif; font-size: 1.35rem; margin-bottom: .8rem; }
 textarea { width: 100%; min-height: 110px; resize: vertical; line-height: 1.5; }
 .btn.sent { background: var(--bg-surface); color: var(--text-secondary); cursor: default; }
+.voice-step { display: none; margin-top: 1.2rem; }
+.voice-step.visible { display: block; }
 .send-status { display: none; text-align: center; margin-top: .7rem; font-size: .95rem; font-style: italic; color: var(--text-secondary); }
 .next { margin-top: 1.4rem; display: flex; flex-direction: column; gap: .5rem; }
 .next a { display: block; background: var(--bg-surface); border-radius: 2px; padding: .9rem 1rem; color: var(--text-primary); text-decoration: none; }
@@ -174,14 +176,47 @@ textarea { width: 100%; min-height: 110px; resize: vertical; line-height: 1.5; }
     <div class="hub-greeting">Witaj, <span id="user-nickname"></span></div>
   </div>
 
+  <!-- GŁOS W GŁOWIE -->
+  <div class="section-card unlocked" id="section-voice">
+    <div class="section-header">
+      <div class="section-info">
+        <div class="section-name">Głos w głowie</div>
+        <div class="section-desc">Co słyszysz, kiedy myślisz?</div>
+      </div>
+      <div class="section-status">otwarte</div>
+    </div>
+    <div class="section-content">
+      <div id="voice-q1">
+        <div class="split-question">Czy masz głos w głowie?</div>
+        <div class="split-options">
+          <button class="split-option" onclick="voiceSel(this)">Tak, jeden</button>
+          <button class="split-option" onclick="voiceSel(this)">Tak, więcej niż jeden</button>
+          <button class="split-option" onclick="voiceSel(this)">Nie</button>
+          <button class="split-option" onclick="voiceSel(this)">Nie wiem</button>
+        </div>
+      </div>
+      <div class="voice-step" id="voice-q2">
+        <div class="split-question">Jeśli chcesz, napisz o swoich głosach.</div>
+        <textarea id="voice-about" rows="3" placeholder="Jak brzmi? Jak jest wyraźny?" aria-label="O swoich głosach"></textarea>
+        <button class="btn wide" id="voice-next" onclick="voiceNext()">Dalej</button>
+      </div>
+      <div class="voice-step" id="voice-q3">
+        <div class="split-question">Czym jest głos w głowie?</div>
+        <textarea id="voice-hyp" rows="3" placeholder="Twoja hipoteza" aria-label="Twoja hipoteza"></textarea>
+        <button class="btn wide" id="voice-send" onclick="sendVoice()">Wyślij</button>
+        <div class="send-status" id="voice-status">Wysłano. Wrócimy do tego pytania.</div>
+      </div>
+    </div>
+  </div>
+
   <!-- WYOBRAŹNIA -->
-  <div class="section-card unlocked" id="section-imagery">
+  <div class="section-card locked" id="section-imagery">
     <div class="section-header">
       <div class="section-info">
         <div class="section-name">Wyobraźnia</div>
         <div class="section-desc">Jak działa Twoje wewnętrzne kino?</div>
       </div>
-      <div class="section-status">otwarte</div>
+      <div class="section-status">zablokowane</div>
     </div>
     <div class="section-content">
       <p class="lead">Oceń wyrazistość każdego wyobrażenia w skali od 0 do 5.<br>
@@ -281,6 +316,7 @@ textarea { width: 100%; min-height: 110px; resize: vertical; line-height: 1.5; }
         <p>Ale lewą ręką wskazuje młotek, bo lewą ręką steruje prawa półkula, a prawa półkula otrzymuje informację z lewego pola widzenia, gdzie był młotek.</p>
         <p>Jedna głowa, dwie perspektywy. Każda widzi co innego, a pacjent nie zdaje sobie sprawy z tej rozbieżności.</p>
         <p class="close-line">Twoje „ja” to perspektywy, które cały czas się wymieniają. Przecięcie pokazuje, co zostaje, gdy wymiana ustaje.</p>
+        <p>Czym jest teraz dla Ciebie głos w głowie?</p>
       </div>
     </div>
   </div>
@@ -326,8 +362,9 @@ const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwPAPZfAemRm-sRR_FbtW
 
 const sc = {};
 const QS = ['v1','v2','v3'];
-const CODES = { 'SPLIT':'split', 'JAK':'future', 'MEMORY':'future' };
-const unlocked = new Set(['imagery']);
+const CODES = { 'WYOBRAZNIA':'imagery', 'SPLIT':'split', 'JAK':'future', 'MEMORY':'future' };
+const unlocked = new Set(['voice']);
+const voice = {};
 const completed = new Set();
 
 const ni = document.getElementById('nickname-input');
@@ -338,7 +375,7 @@ eb.addEventListener('click', go);
 
 const store = {
   get() { try { return JSON.parse(sessionStorage.getItem('dk-2026') || '{}'); } catch (e) { return {}; } },
-  save() { try { sessionStorage.setItem('dk-2026', JSON.stringify({ nick: ni.value.trim(), sc, unlocked: [...unlocked], completed: [...completed] })); } catch (e) {} }
+  save() { try { sessionStorage.setItem('dk-2026', JSON.stringify({ nick: ni.value.trim(), sc, voice, unlocked: [...unlocked], completed: [...completed] })); } catch (e) {} }
 };
 
 function go() {
@@ -347,6 +384,58 @@ function go() {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById('hub').classList.add('active');
   document.getElementById('global-unlock').style.display = 'flex';
+}
+
+function showStep(id) {
+  const el = document.getElementById(id);
+  if (el.classList.contains('visible')) return;
+  el.classList.add('visible');
+  if (!restoring) setTimeout(() => el.scrollIntoView({ behavior:'smooth', block:'center' }), 200);
+}
+
+function voiceSel(btn) {
+  document.querySelectorAll('#voice-q1 .split-option').forEach(o => o.classList.remove('selected'));
+  btn.classList.add('selected');
+  voice.ma = btn.textContent;
+  store.save();
+  showStep('voice-q2');
+}
+
+function voiceNext() {
+  voice.o = document.getElementById('voice-about').value.trim();
+  store.save();
+  showStep('voice-q3');
+}
+
+function voiceDone() {
+  const btn = document.getElementById('voice-send');
+  btn.disabled = true;
+  btn.classList.add('sent');
+  btn.textContent = 'Wysłano';
+  document.getElementById('voice-status').style.display = 'block';
+  document.getElementById('voice-hyp').disabled = true;
+  document.getElementById('voice-about').disabled = true;
+  document.getElementById('voice-next').disabled = true;
+  document.querySelectorAll('#voice-q1 .split-option').forEach(o => o.disabled = true);
+  voice.sent = true;
+  complete('voice');
+}
+
+function sendVoice() {
+  const h = document.getElementById('voice-hyp').value.trim();
+  if (!h) return;
+  voice.h = h;
+  const btn = document.getElementById('voice-send');
+  btn.disabled = true;
+  btn.textContent = 'Wysyłanie…';
+  const payload = {
+    timestamp: new Date().toISOString(),
+    reflection: 'Głos w głowie. Ma: ' + (voice.ma || '') + '. O głosach: ' + (voice.o || '') + '. Hipoteza: ' + h,
+    visual: ''
+  };
+  fetch(SHEET_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+    .then(voiceDone)
+    .catch(() => { btn.disabled = false; btn.textContent = 'Nie wysłano, spróbuj jeszcze raz'; });
 }
 
 function sel(q, v) {
@@ -410,7 +499,7 @@ const gb = document.getElementById('global-unlock');
 gi.addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
 
 function tryUnlock() {
-  const code = gi.value.trim().toUpperCase();
+  const code = gi.value.trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const sid = CODES[code];
   if (sid && !unlocked.has(sid)) {
     unlock(sid);
@@ -430,7 +519,7 @@ function unlock(sid) {
   card.querySelector('.section-status').textContent = 'otwarte';
   if (!restoring) setTimeout(() => card.scrollIntoView({ behavior:'smooth', block:'start' }), 300);
   store.save();
-  if (unlocked.size >= 3) {
+  if (unlocked.size >= 4) {
     gb.style.display = 'none';
     document.getElementById('hub').style.paddingBottom = '2rem';
   }
@@ -475,6 +564,14 @@ let restoring = false;
   restoring = true;
   ni.value = st.nick;
   go();
+  const v0 = st.voice || {};
+  if (v0.ma) {
+    const b = [...document.querySelectorAll('#voice-q1 .split-option')].find(o => o.textContent === v0.ma);
+    if (b) voiceSel(b);
+  }
+  if ('o' in v0) { document.getElementById('voice-about').value = v0.o; voiceNext(); }
+  if (v0.h) { voice.h = v0.h; document.getElementById('voice-hyp').value = v0.h; }
+  if (v0.sent) voiceDone();
   Object.entries(st.sc || {}).forEach(([q, v]) => sel(q, v));
   (st.unlocked || []).forEach(sid => { if (!unlocked.has(sid)) unlock(sid); });
   if ((st.completed || []).includes('imagery') && QS.every(id => id in sc)) submitImagery();
