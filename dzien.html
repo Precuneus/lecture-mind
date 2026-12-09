@@ -156,6 +156,9 @@ textarea { width: 100%; min-height: 110px; resize: vertical; line-height: 1.5; }
 .global-unlock input::placeholder { text-transform: none; letter-spacing: 0; }
 .global-unlock button { padding: 0 1.3rem; }
 .global-unlock.error input { box-shadow: inset 0 0 0 2px var(--warm); }
+.code-msg { display: none; position: absolute; left: 0; right: 0; bottom: 100%; padding: .55rem 1rem; text-align: center; font-size: .95rem; color: var(--warm); background: var(--bg-surface); }
+.code-msg.visible { display: block; }
+.split-reveal .menti-hint { font-style: italic; }
 
 @media (prefers-reduced-motion: reduce) { .scale-marker { transition: none; } }
 </style>
@@ -205,7 +208,7 @@ textarea { width: 100%; min-height: 110px; resize: vertical; line-height: 1.5; }
       <div class="voice-step" id="voice-q3">
         <div class="split-question">Czym jest głos w głowie?</div>
         <textarea id="voice-hyp" rows="3" placeholder="Twoja hipoteza" aria-label="Twoja hipoteza"></textarea>
-        <button class="btn wide" id="voice-send" onclick="sendVoice()">Wyślij</button>
+        <button class="btn wide" id="voice-send" onclick="sendVoice()" disabled>Wyślij</button>
         <div class="send-status" id="voice-status">Wysłano. Wrócimy do tego pytania.</div>
       </div>
     </div>
@@ -322,6 +325,7 @@ textarea { width: 100%; min-height: 110px; resize: vertical; line-height: 1.5; }
         <p>Jedna głowa, dwie perspektywy. Każda widzi co innego, a pacjent nie zdaje sobie sprawy z tej rozbieżności.</p>
         <p class="close-line">Twoje „ja” to perspektywy, które cały czas się wymieniają. Przecięcie pokazuje, co zostaje, gdy wymiana ustaje.</p>
         <p>Czym jest teraz dla Ciebie głos w głowie?</p>
+        <p class="menti-hint">Odpowiesz za chwilę na menti.com, kod 2142 4955.</p>
       </div>
     </div>
   </div>
@@ -338,9 +342,9 @@ textarea { width: 100%; min-height: 110px; resize: vertical; line-height: 1.5; }
     <div class="section-content">
       <div class="reflection-prompt">Napisz swoje przemyślenia.</div>
       <textarea id="sum-text" rows="5" placeholder="Co? Dlaczego? A dlaczego jeszcze?" aria-label="Twoje przemyślenia"></textarea>
-      <button class="btn wide" id="send-btn" onclick="sendReflection()">Wyślij do prowadzącego</button>
+      <button class="btn wide" id="send-btn" onclick="sendReflection()" disabled>Wyślij do prowadzącego</button>
       <div class="send-status" id="send-status">Wysłano. Dziękuję!</div>
-      <button class="btn wide btn-alt" id="keep-btn" onclick="keepForMe()">Skopiuj tekst dla siebie</button>
+      <button class="btn wide btn-alt" id="keep-btn" onclick="keepForMe()" disabled>Skopiuj tekst dla siebie</button>
       <div class="send-status" id="keep-status">Skopiowano. Wklej do swoich notatek.</div>
 
       <div class="next">
@@ -361,7 +365,8 @@ textarea { width: 100%; min-height: 110px; resize: vertical; line-height: 1.5; }
 
 <!-- PASEK KODU -->
 <div class="global-unlock" id="global-unlock" style="display:none">
-  <input type="text" id="global-code-input" placeholder="Wpisz kod" autocomplete="off" maxlength="20" aria-label="Kod">
+  <div class="code-msg" id="code-msg" role="status"></div>
+  <input type="text" id="global-code-input" placeholder="Wpisz kod" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" maxlength="20" aria-label="Kod">
   <button class="btn" onclick="tryUnlock()">Odblokuj</button>
 </div>
 
@@ -373,6 +378,8 @@ const QS = ['v1','v2','v3'];
 const CODES = { 'WYOBRAZNIA':'imagery', 'SPLIT':'split', 'ALEJAK':'future', 'JAK':'future', 'MEMORY':'future' };
 const unlocked = new Set(['voice']);
 const voice = {};
+const draft = {};
+const split = {};
 const completed = new Set();
 
 const ni = document.getElementById('nickname-input');
@@ -383,7 +390,7 @@ eb.addEventListener('click', go);
 
 const store = {
   get() { try { return JSON.parse(sessionStorage.getItem('dk-2026') || '{}'); } catch (e) { return {}; } },
-  save() { try { sessionStorage.setItem('dk-2026', JSON.stringify({ nick: ni.value.trim(), sc, voice, unlocked: [...unlocked], completed: [...completed] })); } catch (e) {} }
+  save() { try { sessionStorage.setItem('dk-2026', JSON.stringify({ nick: ni.value.trim(), sc, voice, draft, split, unlocked: [...unlocked], completed: [...completed] })); } catch (e) {} }
 };
 
 function go() {
@@ -418,6 +425,7 @@ function voiceTexts() {
 
 function voiceNext() {
   voice.o = document.getElementById('voice-about').value.trim();
+  document.getElementById('voice-next').classList.add('btn-alt');
   store.save();
   showStep('voice-q3');
 }
@@ -440,6 +448,7 @@ function sendVoice() {
   const h = document.getElementById('voice-hyp').value.trim();
   if (!h) return;
   voice.h = h;
+  voice.o = document.getElementById('voice-about').value.trim();
   const btn = document.getElementById('voice-send');
   btn.disabled = true;
   btn.textContent = 'Wysyłanie…';
@@ -459,6 +468,7 @@ function sel(q, v) {
     .forEach((b, i) => b.classList.toggle('selected', i === v));
   document.getElementById('imagery-submit').disabled = !QS.every(id => id in sc);
   store.save();
+  if (document.getElementById('imagery-result').classList.contains('visible')) submitImagery();
 }
 
 function submitImagery() {
@@ -487,6 +497,9 @@ function splitSel(q, btn) {
   const cont = document.getElementById(`split-q${q}`);
   cont.querySelectorAll('.split-option').forEach(o => o.classList.remove('selected'));
   btn.classList.add('selected');
+  split[q] = btn.dataset.a;
+  store.save();
+  if (restoring) { if (q === 1) document.getElementById('split-q2').style.display = 'block'; return; }
   if (q === 1) setTimeout(() => {
     const q2 = document.getElementById('split-q2');
     q2.style.display = 'block';
@@ -505,7 +518,7 @@ function revealSplit() {
   });
   const r = document.getElementById('split-reveal');
   r.classList.add('visible');
-  r.scrollIntoView({ behavior:'smooth', block:'start' });
+  if (!restoring) r.scrollIntoView({ behavior:'smooth', block:'start' });
   complete('split');
 }
 
@@ -513,15 +526,23 @@ const gi = document.getElementById('global-code-input');
 const gb = document.getElementById('global-unlock');
 gi.addEventListener('keydown', e => { if (e.key === 'Enter') tryUnlock(); });
 
+const cm = document.getElementById('code-msg');
+gi.addEventListener('input', () => cm.classList.remove('visible'));
+
 function tryUnlock() {
-  const code = gi.value.trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const code = gi.value.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Z]/g, '');
   const sid = CODES[code];
-  if (sid && !unlocked.has(sid)) {
-    unlock(sid);
+  if (sid) {
+    if (unlocked.has(sid)) document.getElementById(`section-${sid}`).scrollIntoView({ behavior:'smooth', block:'start' });
+    else unlock(sid);
     gi.value = '';
+    gi.blur();
     gb.classList.remove('error');
+    cm.classList.remove('visible');
   } else {
     gb.classList.add('error');
+    cm.textContent = 'Nie ma takiego kodu. Sprawdź slajd.';
+    cm.classList.add('visible');
     setTimeout(() => gb.classList.remove('error'), 700);
   }
 }
@@ -559,8 +580,8 @@ function sendReflection() {
   btn.textContent = 'Wysyłanie…';
   const payload = {
     timestamp: new Date().toISOString(),
-    reflection: 'Podsumowanie. Ma głos: ' + (voice.ma || '') + '. ' + text,
-    visual: (sc.v1||0) + (sc.v2||0) + (sc.v3||0)
+    reflection: 'Podsumowanie. ' + (voice.ma ? 'Ma głos: ' + voice.ma + '. ' : '') + text,
+    visual: completed.has('imagery') ? (sc.v1||0) + (sc.v2||0) + (sc.v3||0) : ''
   };
   const done = () => {
     btn.classList.add('sent');
@@ -580,17 +601,36 @@ function keepForMe() {
   if (!text) return;
   voice.e = text;
   store.save();
-  const copied = () => { document.getElementById('keep-status').style.display = 'block'; };
+  const ks = document.getElementById('keep-status');
+  const copied = () => { ks.textContent = 'Skopiowano. Wklej do swoich notatek.'; ks.style.display = 'block'; };
+  const manual = () => {
+    const ta = document.getElementById('sum-text');
+    ta.focus(); ta.select();
+    ks.textContent = 'Tekst jest zaznaczony. Skopiuj go ręcznie.'; ks.style.display = 'block';
+  };
   const fallback = () => {
     const t = document.createElement('textarea');
     t.value = text; t.setAttribute('readonly', ''); t.style.position = 'absolute'; t.style.left = '-9999px';
     document.body.appendChild(t); t.select();
-    try { if (document.execCommand('copy')) copied(); } catch (e) {}
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
     document.body.removeChild(t);
+    ok ? copied() : manual();
   };
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(copied).catch(fallback);
   else fallback();
 }
+
+function syncBtns() {
+  const vs = document.getElementById('voice-send');
+  if (!voice.sent && vs.textContent !== 'Wysyłanie…') vs.disabled = !document.getElementById('voice-hyp').value.trim();
+  const has = !!document.getElementById('sum-text').value.trim();
+  const sb = document.getElementById('send-btn');
+  if (!voice.esent && sb.textContent !== 'Wysyłanie…') sb.disabled = !has;
+  document.getElementById('keep-btn').disabled = !has;
+}
+['voice-about', 'voice-hyp', 'sum-text'].forEach(id => document.getElementById(id).addEventListener('input', e => { draft[id] = e.target.value; store.save(); syncBtns(); }));
+document.querySelectorAll('.next a').forEach(a => { a.target = '_blank'; a.rel = 'noopener'; });
 
 let restoring = false;
 (function restore() {
@@ -607,11 +647,17 @@ let restoring = false;
   if ('o' in v0) { document.getElementById('voice-about').value = v0.o; voiceNext(); }
   if (v0.h) { voice.h = v0.h; document.getElementById('voice-hyp').value = v0.h; }
   if (v0.sent) voiceDone();
+  Object.assign(draft, st.draft || {});
+  ['voice-about', 'voice-hyp', 'sum-text'].forEach(id => { const t = document.getElementById(id); if (!t.value && draft[id]) t.value = draft[id]; });
   if (v0.e) document.getElementById('sum-text').value = v0.e;
-  if (v0.esent) { const b = document.getElementById('send-btn'); b.disabled = true; b.classList.add('sent'); b.textContent = 'Wysłano'; voice.esent = true; }
   Object.entries(st.sc || {}).forEach(([q, v]) => sel(q, v));
   (st.unlocked || []).forEach(sid => { if (!unlocked.has(sid)) unlock(sid); });
   if ((st.completed || []).includes('imagery') && QS.every(id => id in sc)) submitImagery();
+  const sp = st.split || {};
+  [1, 2].forEach(q => { const b = sp[q] && document.querySelector(`#split-q${q} .split-option[data-a="${sp[q]}"]`); if (b) splitSel(q, b); });
+  if (sp[1] && sp[2]) revealSplit();
+  if (v0.esent) { const b = document.getElementById('send-btn'); b.disabled = true; b.classList.add('sent'); b.textContent = 'Wysłano'; voice.esent = true; document.getElementById('send-status').style.display = 'block'; complete('future'); }
+  syncBtns();
   restoring = false;
 })();
 </script>
