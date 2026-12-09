@@ -136,7 +136,6 @@ textarea { width: 100%; min-height: 110px; resize: vertical; line-height: 1.5; }
 .voice-step.visible { display: block; }
 .sum-l { display: block; margin: .9rem 0 .35rem; font-style: italic; color: var(--text-secondary); }
 .sum-gap { margin-top: 2rem; }
-#echo-q1 { margin-top: 1.4rem; }
 .btn-alt { background: transparent; color: var(--candle); border: 1px solid var(--candle); }
 .send-status { display: none; text-align: center; margin-top: .7rem; font-size: .95rem; font-style: italic; color: var(--text-secondary); }
 .next { margin-top: 1.4rem; display: flex; flex-direction: column; gap: .5rem; }
@@ -334,27 +333,11 @@ textarea { width: 100%; min-height: 110px; resize: vertical; line-height: 1.5; }
     </div>
     <div class="section-content">
       <div class="reflection-prompt">Napisz swoje przemyślenia.</div>
-      <div class="sum-l">Nazwij słowami co i dlaczego.</div>
-      <div id="echo-q1">
-        <div class="split-question">Co?</div>
-        <label class="sum-l" for="echo-co">Co dziś zauważasz w swojej głowie?</label>
-        <textarea id="echo-co" rows="2" placeholder="Nazwij to słowami"></textarea>
-        <button class="btn wide" id="echo-next1" onclick="echoNext(1)">Dalej</button>
-      </div>
-      <div class="voice-step" id="echo-q2">
-        <div class="split-question">Dlaczego?</div>
-        <label class="sum-l" for="echo-dl" id="echo-quote">Dlaczego tak jest?</label>
-        <textarea id="echo-dl" rows="2" placeholder="Twoje wyjaśnienie"></textarea>
-        <button class="btn wide" id="echo-next2" onclick="echoNext(2)">Dalej</button>
-      </div>
-      <div class="voice-step" id="echo-q3">
-        <div class="split-question">A dlaczego jeszcze?</div>
-        <textarea id="echo-je" rows="2" placeholder="Inne wyjaśnienie" aria-label="Inne wyjaśnienie"></textarea>
-        <button class="btn wide" id="send-btn" onclick="sendReflection()">Wyślij do prowadzącego</button>
-        <div class="send-status" id="send-status">Wysłano. Dziękuję!</div>
-        <button class="btn wide btn-alt" id="keep-btn" onclick="keepForMe()">Skopiuj tekst dla siebie</button>
-        <div class="send-status" id="keep-status">Skopiowano. Wklej do swoich notatek.</div>
-      </div>
+      <textarea id="sum-text" rows="5" placeholder="Co? Dlaczego? A dlaczego jeszcze?" aria-label="Twoje przemyślenia"></textarea>
+      <button class="btn wide" id="send-btn" onclick="sendReflection()">Wyślij do prowadzącego</button>
+      <div class="send-status" id="send-status">Wysłano. Dziękuję!</div>
+      <button class="btn wide btn-alt" id="keep-btn" onclick="keepForMe()">Skopiuj tekst dla siebie</button>
+      <div class="send-status" id="keep-status">Skopiowano. Wklej do swoich notatek.</div>
 
       <div class="next">
         <a href="https://alejak.si/laboratorium/wybor/"><b>Twój wybór</b><span>Czy zauważysz, że ktoś podmienił Twój wybór?</span></a>
@@ -561,35 +544,17 @@ function complete(sid) {
   store.save();
 }
 
-function echoQuote() {
-  const co = (voice.e1 || '').trim().replace(/[.!?…]+$/, '');
-  document.getElementById('echo-quote').textContent = co ? 'Piszesz „' + co + '”. Dlaczego tak jest?' : 'Dlaczego tak jest?';
-}
-
-function echoNext(n) {
-  const id = n === 1 ? 'echo-co' : 'echo-dl';
-  const v = document.getElementById(id).value.trim();
-  if (!v) return;
-  voice['e' + n] = v;
-  store.save();
-  if (n === 1) echoQuote();
-  showStep('echo-q' + (n + 1));
-}
-
-function echoText() {
-  return 'Dzień kognitywistyki, 9.12.2026\nCo? ' + (voice.e1 || '') + '\nDlaczego? ' + (voice.e2 || '') + '\nA dlaczego jeszcze? ' + (voice.e3 || '');
-}
-
 function sendReflection() {
-  voice.e3 = document.getElementById('echo-je').value.trim();
-  if (!voice.e1) return;
+  const text = document.getElementById('sum-text').value.trim();
+  if (!text) return;
+  voice.e = text;
   store.save();
   const btn = document.getElementById('send-btn');
   btn.disabled = true;
   btn.textContent = 'Wysyłanie…';
   const payload = {
     timestamp: new Date().toISOString(),
-    reflection: 'Podsumowanie. Ma głos: ' + (voice.ma || '') + '. Co: ' + (voice.e1 || '') + '. Dlaczego: ' + (voice.e2 || '') + '. A dlaczego jeszcze: ' + voice.e3,
+    reflection: 'Podsumowanie. Ma głos: ' + (voice.ma || '') + '. ' + text,
     visual: (sc.v1||0) + (sc.v2||0) + (sc.v3||0)
   };
   const done = () => {
@@ -606,10 +571,10 @@ function sendReflection() {
 }
 
 function keepForMe() {
-  voice.e3 = document.getElementById('echo-je').value.trim();
-  if (!voice.e1) return;
+  const text = document.getElementById('sum-text').value.trim();
+  if (!text) return;
+  voice.e = text;
   store.save();
-  const text = echoText();
   const copied = () => { document.getElementById('keep-status').style.display = 'block'; };
   const fallback = () => {
     const t = document.createElement('textarea');
@@ -637,9 +602,7 @@ let restoring = false;
   if ('o' in v0) { document.getElementById('voice-about').value = v0.o; voiceNext(); }
   if (v0.h) { voice.h = v0.h; document.getElementById('voice-hyp').value = v0.h; }
   if (v0.sent) voiceDone();
-  if (v0.e1) { document.getElementById('echo-co').value = v0.e1; echoNext(1); }
-  if (v0.e2) { document.getElementById('echo-dl').value = v0.e2; echoNext(2); }
-  if (v0.e3) { voice.e3 = v0.e3; document.getElementById('echo-je').value = v0.e3; }
+  if (v0.e) document.getElementById('sum-text').value = v0.e;
   if (v0.esent) { const b = document.getElementById('send-btn'); b.disabled = true; b.classList.add('sent'); b.textContent = 'Wysłano'; voice.esent = true; }
   Object.entries(st.sc || {}).forEach(([q, v]) => sel(q, v));
   (st.unlocked || []).forEach(sid => { if (!unlocked.has(sid)) unlock(sid); });
