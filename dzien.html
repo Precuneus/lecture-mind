@@ -208,8 +208,8 @@ textarea { width: 100%; min-height: 110px; resize: vertical; line-height: 1.5; }
       <div class="voice-step" id="voice-q3">
         <div class="split-question">Czym jest głos w głowie?</div>
         <textarea id="voice-hyp" rows="3" placeholder="Twoja hipoteza" aria-label="Twoja hipoteza"></textarea>
-        <button class="btn wide" id="voice-send" onclick="sendVoice()" disabled>Wyślij</button>
-        <div class="send-status" id="voice-status">Wysłano. Wrócimy do tego pytania.</div>
+        <button class="btn wide" id="voice-send" onclick="sendVoice()" disabled>Dalej</button>
+        <div class="send-status" id="voice-status">Zapisano. Wrócimy do tego pytania.</div>
       </div>
     </div>
   </div>
@@ -434,7 +434,6 @@ function voiceDone() {
   const btn = document.getElementById('voice-send');
   btn.disabled = true;
   btn.classList.add('sent');
-  btn.textContent = 'Wysłano';
   document.getElementById('voice-status').style.display = 'block';
   document.getElementById('voice-hyp').disabled = true;
   document.getElementById('voice-about').disabled = true;
@@ -449,17 +448,8 @@ function sendVoice() {
   if (!h) return;
   voice.h = h;
   voice.o = document.getElementById('voice-about').value.trim();
-  const btn = document.getElementById('voice-send');
-  btn.disabled = true;
-  btn.textContent = 'Wysyłanie…';
-  const payload = {
-    timestamp: new Date().toISOString(),
-    reflection: 'Głos w głowie. Ma: ' + (voice.ma || '') + '. O głosach: ' + (voice.o || '') + '. Hipoteza: ' + h,
-    visual: ''
-  };
-  fetch(SHEET_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-    .then(voiceDone)
-    .catch(() => { btn.disabled = false; btn.textContent = 'Nie wysłano, spróbuj jeszcze raz'; });
+  store.save();
+  voiceDone();
 }
 
 function sel(q, v) {
@@ -578,9 +568,15 @@ function sendReflection() {
   const btn = document.getElementById('send-btn');
   btn.disabled = true;
   btn.textContent = 'Wysyłanie…';
+  const vo = document.getElementById('voice-about').value.trim();
+  const vh = document.getElementById('voice-hyp').value.trim();
   const payload = {
     timestamp: new Date().toISOString(),
-    reflection: 'Podsumowanie. ' + (voice.ma ? 'Ma głos: ' + voice.ma + '. ' : '') + text,
+    reflection: ['Podsumowanie',
+      voice.ma && 'Ma głos: ' + voice.ma,
+      vo && 'O głosach: ' + vo,
+      vh && 'Hipoteza: ' + vh,
+      'Przemyślenia: ' + text].filter(Boolean).map(t => t.replace(/[.\s]+$/, '')).join('. '),
     visual: completed.has('imagery') ? (sc.v1||0) + (sc.v2||0) + (sc.v3||0) : ''
   };
   const done = () => {
